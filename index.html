@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="bn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f55c4">
+<link rel="manifest" href="manifest.json">
+<style>body{margin:0}</style>
+<title>Cholo Russian shikhi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="বাংলায় রাশিয়ান ভাষা শেখার অ্যাপ। ছোট ছোট লেসনে অক্ষর, শব্দ ও বাক্য অনুশীলন করা যায়, XP, স্ট্রিক ও হার্ট আছে। A Duolingo-style Bangla to Russian learning game.">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&family=Rubik:wght@500;700&display=swap">
+<style>
+/* one centred column: stats bar, lesson path, then a single exercise at a time */
+:root{--bg:#f3f6fb;--card:#fff;--fg:#14213d;--mute:#5d6b85;--line:#d5ddea;--accent:#1f55c4;--on:#fff;--shade:#153b8a;--red:#c5303a;--good:#1c7a4d;--goodbg:#e0f4e9;--badbg:#fde8e9;--gold:#9a6500;--bn:'Hind Siliguri',sans-serif;--ru:'Rubik','Hind Siliguri',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1424;--card:#172138;--fg:#eaf0fb;--mute:#9aa8c4;--line:#2c3a59;--accent:#7aa5ff;--on:#0b1530;--shade:#3f66bd;--red:#ff7a80;--good:#62d39b;--goodbg:#12362a;--badbg:#3d1c24;--gold:#f0b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1424;--card:#172138;--fg:#eaf0fb;--mute:#9aa8c4;--line:#2c3a59;--accent:#7aa5ff;--on:#0b1530;--shade:#3f66bd;--red:#ff7a80;--good:#62d39b;--goodbg:#12362a;--badbg:#3d1c24;--gold:#f0b84a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--bn);font-size:17px;line-height:1.5}
+main{max-width:480px;margin:auto;padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:26px;margin:18px 0 2px}h2{font-size:21px;margin:18px 0 12px}
+p{margin:4px 0}.mute{color:var(--mute);font-size:15px}
+.stats{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.stats span{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:3px 14px}
+.path h2{margin:14px 0 0;text-align:center}.path{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:22px}
+.node{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.node:nth-of-type(4n+2){transform:translateX(48px)}.node:nth-of-type(4n){transform:translateX(-48px)}
+.dot{width:82px;height:74px;border-radius:50%;border:0;background:var(--accent);color:var(--on);box-shadow:0 7px 0 var(--shade);font:700 28px var(--ru);cursor:pointer}
+.dot:disabled{background:var(--line);color:var(--mute);box-shadow:0 7px 0 var(--mute);cursor:default}
+.done .dot{background:var(--good);box-shadow:0 7px 0 var(--line)}
+button{font-family:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.opt{width:100%;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:11px 14px;font-size:18px;cursor:pointer;min-width:0}
+.opt[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.opt.ok{border-color:var(--good);background:var(--goodbg);color:var(--good)}
+.opt.no{border-color:var(--red);background:var(--badbg);color:var(--red)}
+.opt:disabled{cursor:default}
+.list{display:grid;gap:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{width:100%;margin-top:20px;border:0;border-radius:14px;padding:13px;font-size:18px;font-weight:700;background:var(--accent);color:var(--on);box-shadow:0 5px 0 var(--shade);cursor:pointer}
+.go:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.top{display:flex;align-items:center;gap:12px;font-weight:700}
+.x{border:0;background:none;font-size:24px;cursor:pointer;color:var(--mute)}
+.bar{flex:1;height:14px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--good)}
+.hearts{color:var(--red)}
+.word{font:700 36px var(--ru);text-align:center;margin:6px 0;overflow-wrap:anywhere}
+.say{display:block;margin:0 auto 16px;background:none;border:2px solid var(--line);border-radius:99px;padding:4px 18px;cursor:pointer}
+.ru{font-family:var(--ru)}
+.slot{min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;border-bottom:2px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.bank .opt,.slot .opt{width:auto}
+.fb{margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:500}.fb.ok{background:var(--goodbg);color:var(--good)}.fb.no{background:var(--badbg);color:var(--red)}
+.rw{display:block;font-family:var(--ru)}.pr{display:block;font:400 15px var(--bn);color:var(--mute)}.mn{font-size:20px;font-weight:700;text-align:center}
+.big{text-align:center;margin-bottom:10px}.big .rw{font-size:36px;font-weight:700;overflow-wrap:anywhere}.big .pr{font-size:20px}
+.center{text-align:center;margin-top:48px}
+</style>
+<main id="app"></main>
+<script>
+// [russian, bangla meaning, bangla pronunciation]
+const U=[{"c":"বর্ণমালা (৩৩টি অক্ষর)","i":"А","t":"সহজ অক্ষর","w":[["А а","“আ” ধ্বনি","আ"],["К к","“ক” ধ্বনি","কা"],["М м","“ম” ধ্বনি","এম"],["О о","“ও” ধ্বনি","ও"],["Т т","“ত” ধ্বনি","তে"]],"g":"রাশিয়ান ভাষায় ৩৩টি অক্ষর। প্রথমে সেগুলো চিনি, যেগুলো ইংরেজির মতো দেখতে আর শুনতেও প্রায় একই।"},
+{"c":"বর্ণমালা (৩৩টি অক্ষর)","i":"Я","t":"ধোঁকা দেওয়া অক্ষর","w":[["В в","“ভ” ধ্বনি","ভে"],["Н н","“ন” ধ্বনি","এন"],["Р р","“র” ধ্বনি","এর"],["С с","“স” ধ্বনি","এস"],["У у","“উ” ধ্বনি","উ"]],"g":"এগুলো দেখতে ইংরেজির মতো, কিন্তু ধ্বনি আলাদা। যেমন В মানে “ভ”, Н মানে “ন”।"},
+{"c":"বর্ণমালা (৩৩টি অক্ষর)","i":"Б","t":"নতুন ব্যঞ্জন ১","w":[["Б б","“ব” ধ্বনি","বে"],["Г г","“গ” ধ্বনি","গে"],["Д д","“দ” ধ্বনি","দে"],["З з","“জ” (z) ধ্বনি","জে"],["П п","“প” ধ্বনি","পে"],["Л л","“ল” ধ্বনি","এল"]]},
+{"c":"বর্ণমালা (৩৩টি অক্ষর)","i":"Ю","t":"স্বরবর্ণ","w":[["Е е","“ইয়ে” ধ্বনি","ইয়ে"],["Ё ё","“ইয়ো” ধ্বনি","ইয়ো"],["Э э","“এ” ধ্বনি","এ"],["Ю ю","“ইউ” ধ্বনি","ইউ"],["Я я","“ইয়া” ধ্বনি","ইয়া"],["И и","“ই” ধ্বনি","ই"]]},
+{"c":"বর্ণমালা (৩৩টি অক্ষর)","i":"Ж","t":"নতুন ব্যঞ্জন ২","w":[["Ж ж","“ঝ” (zh) ধ্বনি","ঝে"],["Ш ш","শক্ত “শ” ধ্বনি","শা"],["Щ щ","নরম লম্বা “শ্‌শ” ধ্বনি","শ্‌শা"],["Ч ч","“চ” ধ্বনি","চে"],["Ц ц","“ৎস” ধ্বনি","ৎসে"],["Х х","“খ” ধ্বনি","খা"]]},
+{"c":"বর্ণমালা (৩৩টি অক্ষর)","i":"Ы","t":"শেষ পাঁচ অক্ষর","w":[["Ф ф","“ফ” ধ্বনি","এফ"],["Й й","খুব ছোট “ই/য়” ধ্বনি","ই ক্রাতকায়ে"],["Ы ы","মোটা “ই” ধ্বনি","ঈ"],["Ъ ъ","আলাদা করার চিহ্ন, নিজের ধ্বনি নেই","তভিওর্দি জ্নাক"],["Ь ь","নরম করার চিহ্ন, নিজের ধ্বনি নেই","মিয়াখকি জ্নাক"]]},
+{"c":"প্রথম কথা","i":"👋","t":"শুভেচ্ছা","w":[["Привет","হাই","প্রিভিয়েত"],["Здравствуйте","আসসালামু আলাইকুম / নমস্কার (ভদ্রভাবে)","জদ্রাস্তভুইতিয়ে"],["Спасибо","ধন্যবাদ","স্পাসিবা"],["Пока","বিদায়","পাকা"],["Да","হ্যাঁ","দা"],["Нет","না","নিয়েত"]],"s":[["Привет как дела","হাই, কেমন আছো?","প্রিভিয়েত, কাক দিলা?"]]},
+{"c":"প্রথম কথা","i":"🙏","t":"ভদ্রতা","w":[["Пожалуйста","অনুগ্রহ করে / স্বাগতম","পাজালস্তা"],["Извините","মাফ করবেন","ইজভিনিতিয়ে"],["хорошо","ভালো","খারাশো"],["плохо","খারাপ","প্লোখা"],["До свидания","আবার দেখা হবে","দা স্ভিদানিয়া"]],"s":[["Всё хорошо спасибо","সব ভালো, ধন্যবাদ","ফ্সিয়ো খারাশো স্পাসিবা"],["Извините где метро","মাফ করবেন, মেট্রো কোথায়?","ইজভিনিতিয়ে গ্দিয়ে মিত্রো"]]},
+{"c":"প্রথম কথা","i":"Я","t":"পরিচয়","w":[["я","আমি","ইয়া"],["ты","তুমি","তি"],["вы","আপনি / তোমরা","ভি"],["он","সে (পুরুষ)","অন"],["она","সে (নারী)","আনা"],["имя","নাম","ইমিয়া"]],"s":[["Меня зовут Рахим","আমার নাম রহিম","মিনিয়া জাভুত রাখিম"],["Я из Бангладеш","আমি বাংলাদেশ থেকে এসেছি","ইয়া ইজ বাংলাদেশ"]],"g":"রাশিয়ানে বর্তমান কালে “হই / আছি” (am, is) বলতে হয় না। “Я студент” মানেই “আমি ছাত্র”।"},
+{"c":"প্রথম কথা","i":"👪","t":"পরিবার","w":[["мама","মা","মামা"],["папа","বাবা","পাপা"],["брат","ভাই","ব্রাত"],["сестра","বোন","সিস্ত্রা"],["друг","বন্ধু","দ্রুক"]],"s":[["Это мой брат","এ আমার ভাই","এতা মোই ব্রাত"],["Это моя сестра","এ আমার বোন","এতা মায়া সিস্ত্রা"]],"g":"“আমার” দুই রকম: পুরুষবাচক শব্দে мой, স্ত্রীবাচক শব্দে моя।"},
+{"c":"প্রথম কথা","i":"?","t":"দরকারি প্রশ্ন","w":[["Где?","কোথায়?","গ্দিয়ে"],["Что?","কী?","শ্তো"],["Кто?","কে?","ক্তো"],["Сколько?","কত?","স্কোলকা"],["Как?","কীভাবে?","কাক"]],"s":[["Где здесь метро","এখানে মেট্রো কোথায়?","গ্দিয়ে জ্দিয়েস মিত্রো"]]},
+{"c":"প্রতিদিনের জীবন","i":"5","t":"সংখ্যা ১–৫","w":[["один","এক","আদিন"],["два","দুই","দ্‌ভা"],["три","তিন","ত্রি"],["четыре","চার","চিতিরিয়ে"],["пять","পাঁচ","পিয়াত"]],"s":[["У меня два брата","আমার দুই ভাই আছে","উ মিনিয়া দ্‌ভা ব্রাতা"]]},
+{"c":"প্রতিদিনের জীবন","i":"10","t":"সংখ্যা ৬–১০","w":[["шесть","ছয়","শেস্ত"],["семь","সাত","সিয়েম"],["восемь","আট","ভোসিম"],["девять","নয়","দিয়েভিত"],["десять","দশ","দিয়েসিত"]],"s":[["У меня пять книг","আমার পাঁচটা বই আছে","উ মিনিয়া পিয়াত ক্নিক"]]},
+{"c":"প্রতিদিনের জীবন","i":"🍞","t":"খাবার","w":[["вода","পানি","ভাদা"],["хлеб","রুটি","খ্লিয়েপ"],["рис","ভাত / চাল","রিস"],["чай","চা","চাই"],["молоко","দুধ","মালাকো"],["рыба","মাছ","রিবা"]],"s":[["Я хочу чай","আমি চা চাই","ইয়া খাচু চাই"]]},
+{"c":"প্রতিদিনের জীবন","i":"🎨","t":"রং","w":[["красный","লাল","ক্রাসনি"],["белый","সাদা","বিয়েলি"],["чёрный","কালো","চোর্নি"],["зелёный","সবুজ","জিলিয়োনি"],["синий","নীল","সিনি"],["жёлтый","হলুদ","ঝোলতি"]],"s":[["Это красный дом","এটা লাল বাড়ি","এতা ক্রাসনি দোম"]]},
+{"c":"প্রতিদিনের জীবন","i":"🏠","t":"বাড়ি","w":[["дом","বাড়ি","দোম"],["комната","ঘর","কোমনাতা"],["стол","টেবিল","স্তোল"],["стул","চেয়ার","স্তুল"],["окно","জানালা","আক্নো"],["дверь","দরজা","দ্‌ভিয়ের"]],"s":[["Это моя комната","এটা আমার ঘর","এতা মায়া কোমনাতা"],["Мой дом здесь","আমার বাড়ি এখানে","মোই দোম জ্দিয়েস"]],"g":"শব্দের শেষ দেখে লিঙ্গ চেনা যায়: ব্যঞ্জনে শেষ হলে সাধারণত পুরুষবাচক, -а/-я হলে স্ত্রীবাচক, -о/-е হলে ক্লীববাচক।"},
+{"c":"প্রতিদিনের জীবন","i":"🌙","t":"সময় ও সম্ভাষণ","w":[["сегодня","আজ","সিভোদনিয়া"],["завтра","আগামীকাল","জাফত্রা"],["вчера","গতকাল","ফ্চিরা"],["утро","সকাল","উত্রা"],["вечер","সন্ধ্যা","ভিয়েচির"],["ночь","রাত","নোচ"]],"s":[["Доброе утро","শুভ সকাল","দোব্রায়ে উত্রা"],["Добрый вечер","শুভ সন্ধ্যা","দোব্রি ভিয়েচির"],["Спокойной ночи","শুভ রাত্রি","স্পাকোইনায় নোচি"]]},
+{"c":"প্রতিদিনের জীবন","i":"📅","t":"সাত দিন","w":[["понедельник","সোমবার","পানিদিয়েলনিক"],["вторник","মঙ্গলবার","ফ্তোরনিক"],["среда","বুধবার","স্রিদা"],["четверг","বৃহস্পতিবার","চিতভিয়ের্ক"],["пятница","শুক্রবার","পিয়াতনিৎসা"],["суббота","শনিবার","সুবোতা"],["воскресенье","রবিবার","ভাস্ক্রিসিয়েনিয়ে"]],"s":[["Сегодня пятница","আজ শুক্রবার","সিভোদনিয়া পিয়াতনিৎসা"]]},
+{"c":"বাইরে ও কাজে","i":"✍","t":"কাজের শব্দ (ক্রিয়া)","w":[["читать","পড়া","চিতাত"],["писать","লেখা","পিসাত"],["говорить","বলা","গাভারিত"],["понимать","বোঝা","পানিমাত"],["работать","কাজ করা","রাবোতাত"],["жить","বাস করা","ঝিত"]],"s":[["Я читаю книгу","আমি বই পড়ি","ইয়া চিতাইউ ক্নিগু"],["Я не понимаю","আমি বুঝি না","ইয়া নি পানিমাইউ"],["Я говорю по-русски","আমি রাশিয়ান বলি","ইয়া গাভারিউ পা-রুস্কি"]],"g":"কে করছে তার ওপর ক্রিয়ার শেষ অংশ বদলায়: я читаю (আমি পড়ি), ты читаешь (তুমি পড়ো), он читает (সে পড়ে)।"},
+{"c":"বাইরে ও কাজে","i":"🏥","t":"জায়গা","w":[["школа","স্কুল","শ্কোলা"],["магазин","দোকান","মাগাজিন"],["больница","হাসপাতাল","বালনিৎসা"],["вокзал","রেল স্টেশন","ভাগজাল"],["аэропорт","বিমানবন্দর","আয়েরাপোর্ত"],["университет","বিশ্ববিদ্যালয়","উনিভিরসিতিয়েত"]],"s":[["Где вокзал","স্টেশন কোথায়?","গ্দিয়ে ভাগজাল"],["Я иду в школу","আমি স্কুলে যাচ্ছি","ইয়া ইদু ফ শ্কোলু"]]},
+{"c":"বাইরে ও কাজে","i":"💰","t":"কেনাকাটা","w":[["деньги","টাকা","দিয়েনগি"],["рубль","রুবল","রুবল"],["дорого","দামি","দোরাগা"],["дёшево","সস্তা","দিয়োশিভা"],["купить","কেনা","কুপিত"],["цена","দাম","ৎসিনা"]],"s":[["Сколько это стоит","এটার দাম কত?","স্কোলকা এতা স্তোইত"],["Это очень дорого","এটা খুব দামি","এতা ওচিন দোরাগা"]]},
+{"c":"বাইরে ও কাজে","i":"🩺","t":"শরীর ও ডাক্তার","w":[["голова","মাথা","গালাভা"],["рука","হাত","রুকা"],["нога","পা","নাগা"],["живот","পেট","ঝিভোত"],["врач","ডাক্তার","ভ্রাচ"],["лекарство","ওষুধ","লিকার্স্তভা"]],"s":[["У меня болит голова","আমার মাথা ব্যথা করছে","উ মিনিয়া বালিত গালাভা"],["Мне нужен врач","আমার ডাক্তার দরকার","মনিয়ে নুঝিন ভ্রাচ"]]},
+{"c":"বাইরে ও কাজে","i":"❄","t":"আবহাওয়া","w":[["холодно","ঠান্ডা","খোলাদনা"],["жарко","গরম","ঝারকা"],["дождь","বৃষ্টি","দোশ্ত"],["снег","তুষার","স্নিয়েক"],["солнце","সূর্য","সোনৎসে"],["ветер","বাতাস","ভিয়েতির"]],"s":[["Сегодня очень холодно","আজ খুব ঠান্ডা","সিভোদনিয়া ওচিন খোলাদনা"]]},
+{"c":"বাইরে ও কাজে","i":"📚","t":"পড়াশোনা ও কাজ","w":[["книга","বই","ক্নিগা"],["ручка","কলম","রুচকা"],["студент","ছাত্র","স্তুদিয়েন্ত"],["учитель","শিক্ষক","উচিতিল"],["работа","চাকরি","রাবোতা"],["язык","ভাষা","ইজিক"]],"s":[["Я студент","আমি ছাত্র","ইয়া স্তুদিয়েন্ত"],["Я учу русский язык","আমি রাশিয়ান ভাষা শিখছি","ইয়া উচু রুস্কি ইজিক"]]}];
+const KEY='br-russian-v1';
+let S={xp:0,streak:0,last:'',done:[]};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.done))S=Object.assign(S,d)}catch(e){}
+const OLD=['সহজ অক্ষর','ধোঁকা দেওয়া অক্ষর','শুভেচ্ছা','পরিবার','সংখ্যা ১–৫','খাবার','দরকারি প্রশ্ন'];
+S.done=S.done.map(d=>typeof d==='number'?OLD[d]:d);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const streak=()=>S.last===day()||S.last===day(-1)?S.streak:0;
+const app=document.getElementById('app');
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(cls,text,fn){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t.split(' ').length===2&&t.length===3?t[0]:t);u.lang='ru-RU';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+function home(){
+  app.replaceChildren();
+  const st=el('div','stats');
+  st.append(el('span','', '🔥 '+bn(streak())+' দিন'),el('span','','⭐ '+bn(S.xp)+' XP'),el('span','','📘 '+bn(U.filter(u=>S.done.includes(u.t)).length)+'/'+bn(U.length)));
+  app.append(st,el('h1','','চলো রাশিয়ান শিখি'),el('p','mute','বাংলা থেকে রাশিয়ান। একটা লেসন শেষ করলে পরেরটা খুলবে।'));
+  if(S.done.length)app.append(btn('go','🔁 রিভিশন (শেখা শব্দ)',review));
+  const path=el('div','path');
+  U.forEach((u,i)=>{
+    const done=S.done.includes(u.t),open=i===0||S.done.includes(U[i-1].t)||done;
+    if(!i||U[i-1].c!==u.c)path.append(el('h2','',u.c));
+    const n=el('div','node'+(done?' done':''));
+    const b=btn('dot',done?'✓':u.i,()=>start(i));b.disabled=!open;b.setAttribute('aria-label',u.t+(open?'':' (বন্ধ)'));
+    n.append(b,el('div','',u.t));path.append(n);
+  });
+  app.append(path);
+  scrollTo(0,0);
+}
+
+let L;
+// pronunciation of each single word, for the sentence tiles
+const PR={};
+U.forEach(u=>{u.w.forEach(x=>PR[x[0]]=x[2]);(u.s||[]).forEach(x=>{const p=x[2].replace(/[,?]/g,'').split(' ');x[0].split(' ').forEach((w,i)=>PR[w]=p[i])})});
+// russian on top, bangla pronunciation below
+function ru(b,r,p){b.dataset.w=r;b.append(el('span','rw',r),el('span','pr',p));return b}
+function start(i){
+  const u=U[i],w=mix(u.w);
+  let q=w.map(x=>({k:'intro',x}));
+  let test=w.map((x,n)=>({k:['toBn','toRu','listen'][n%3],x}));
+  test.push({k:'match',x:mix(u.w).slice(0,4)});
+  (u.s||[]).forEach(x=>test.push({k:'build',x}));
+  q=q.concat(mix(test));
+  if(u.g)q.unshift({k:'tip',x:u.g});
+  L={i,q,pool:u.w,total:q.length,passed:0,hearts:5,miss:0};
+  next();
+}
+function review(){
+  const all=U.filter(u=>S.done.includes(u.t));
+  const q=mix(all.flatMap(u=>u.w.map(x=>({k:Math.random()<.5?'toBn':'toRu',x,pool:u.w})))).slice(0,12);
+  L={i:-1,q,total:q.length,passed:0,hearts:5,miss:0};
+  next();
+}
+function tip(c){app.append(el('h2','','মনে রাখো'),el('p','',c.x),btn('go','বুঝেছি',()=>ahead(true)))}
+function shell(){
+  app.replaceChildren();
+  const t=el('div','top'),bar=el('div','bar'),fill=el('i');
+  fill.style.width=(L.passed/L.total*100)+'%';bar.append(fill);
+  const x=btn('x','✕',home);x.setAttribute('aria-label','লেসন বন্ধ করো');
+  L.h=el('span','hearts','❤ '+bn(L.hearts));
+  t.append(x,bar,L.h);app.append(t);scrollTo(0,0);
+}
+function next(){
+  if(!L.q.length)return finish();
+  if(L.hearts<=0)return fail();
+  const c=L.q[0];shell();
+  ({tip,intro,toBn:choice,toRu:choice,listen:choice,match,build})[c.k](c);
+}
+function ahead(ok){const c=L.q.shift();if(ok)L.passed++;else L.q.push(c);next()}
+function lose(){L.hearts--;L.miss++;L.h.textContent='❤ '+bn(L.hearts)}
+function result(ok,msg,x){
+  if(!ok)lose();
+  const f=el('div','fb '+(ok?'ok':'no'),(ok?'ঠিক হয়েছে!':'ভুল হয়েছে। সঠিক উত্তর:')+msg);if(x)f.append(ru(el('div'),x[0],x[2]),el('div','','অর্থ: '+x[1]));f.setAttribute('role','status');
+  const g=btn('go','পরেরটা',()=>ahead(ok));app.append(f,g);g.focus({preventScroll:true});g.scrollIntoView({block:'nearest'});
+}
+const sayBtn=t=>btn('say','🔊 শোনো',()=>speak(t));
+function intro(c){
+  const [r,m,p]=c.x;
+  app.append(el('h2','','নতুন শিখো'),ru(el('div','big'),r,p),el('p','mn','অর্থ: '+m),sayBtn(r),btn('go','বুঝেছি',()=>ahead(true)));
+}
+function choice(c){
+  const [r,m,p]=c.x,rev=c.k==='toRu',hear=c.k==='listen';
+  if(rev){app.append(el('h2','','রাশিয়ান কোনটা?'),el('div','word',m))}
+  else{app.append(el('h2','',hear?'শুনে ও পড়ে অর্থ বেছে নাও':'এর অর্থ কী?'),ru(el('div','big'),r,p),sayBtn(r));if(hear)speak(r)}
+  const pool=mix((c.pool||L.pool).filter(x=>x[0]!==r)).slice(0,3),right=rev?r:m;
+  const list=el('div','list');let pick=null;
+  const check=btn('go','যাচাই করো',()=>{
+    check.remove();
+    [...list.children].forEach(o=>{o.disabled=true;if(o.dataset.v===right)o.classList.add('ok');else if(o===pick)o.classList.add('no')});
+    speak(r);result(pick.dataset.v===right,'',c.x);
+  });
+  check.disabled=true;
+  mix([c.x,...pool]).forEach(x=>{
+    const o=btn('opt',rev?'':x[1],()=>{pick=o;[...list.children].forEach(k=>k.setAttribute('aria-pressed',k===o));check.disabled=false});
+    if(rev)ru(o,x[0],x[2]);o.dataset.v=rev?x[0]:x[1];o.setAttribute('aria-pressed','false');list.append(o);
+  });
+  app.append(list,check);
+}
+function match(c){
+  app.append(el('h2','','জোড়া মেলাও'));
+  const g=el('div','two');let sel=null,left=c.x.length,clean=true;
+  const l=mix(c.x.map((x,i)=>({i,s:0,t:x[0],p:x[2]}))),r=mix(c.x.map((x,i)=>({i,s:1,t:x[1]})));
+  l.forEach((a,n)=>[a,r[n]].forEach(d=>{
+    const b=btn('opt',d.s?d.t:'',()=>{
+      if(!d.s)speak(d.t);
+      if(!sel||sel.d.s===d.s){sel&&sel.b.setAttribute('aria-pressed','false');sel={d,b};b.setAttribute('aria-pressed','true');return}
+      const o=sel;sel=null;o.b.setAttribute('aria-pressed','false');
+      if(o.d.i===d.i){[b,o.b].forEach(k=>{k.classList.add('ok');k.disabled=true});if(--left===0)done()}
+      else{clean=false;lose();[b,o.b].forEach(k=>k.classList.add('no'));setTimeout(()=>[b,o.b].forEach(k=>k.classList.remove('no')),600);if(L.hearts<=0)setTimeout(fail,700)}
+    });
+    if(!d.s)ru(b,d.t,d.p);g.append(b);
+  }));
+  app.append(g);
+  function done(){const f=el('div','fb ok',clean?'দারুণ! সব মিলেছে।':'সব মিলেছে।');app.append(f,btn('go','পরেরটা',()=>ahead(true)))}
+}
+function build(c){
+  const [r,m,p]=c.x,words=r.split(' ');
+  app.append(el('h2','','রাশিয়ানে বাক্যটি সাজাও'),el('p','',m));
+  const slot=el('div','slot'),bank=el('div','bank');
+  const extra=mix(L.pool.map(x=>x[0]).filter(x=>!words.includes(x)&&!x.includes('?')&&!x.includes(' '))).slice(0,2);
+  const check=btn('go','যাচাই করো',()=>{
+    const got=[...slot.children].map(b=>b.dataset.w).join(' ');
+    check.remove();[...slot.children,...bank.children].forEach(b=>b.disabled=true);
+    speak(r);result(got===r,'',c.x);
+  });
+  check.disabled=true;
+  mix([...words,...extra]).forEach(t=>{
+    const b=btn('opt','',()=>{(b.parentNode===bank?slot:bank).append(b);check.disabled=!slot.children.length});
+    ru(b,t,PR[t]);bank.append(b);
+  });
+  app.append(slot,bank,check);
+}
+function end(title,lines,label,fn){
+  app.replaceChildren();
+  const d=el('div','center');d.append(el('h1','',title));lines.forEach(t=>d.append(el('p','',t)));
+  d.append(btn('go',label,fn));if(label!=='হোমে ফিরে যাও')d.append(btn('go','হোমে ফিরে যাও',home));
+  app.append(d);scrollTo(0,0);
+}
+function fail(){if(!app.querySelector('.top'))return;end('হার্ট শেষ',['সমস্যা নেই, আবার চেষ্টা করো।'],'আবার শুরু করো',()=>L.i<0?review():start(L.i))}
+function finish(){
+  const gain=10+L.hearts*2;S.xp+=gain;
+  if(S.last!==day()){S.streak=streak()+1;S.last=day()}
+  if(L.i>=0&&!S.done.includes(U[L.i].t))S.done.push(U[L.i].t);
+  save();
+  end('লেসন শেষ! 🎉',['+'+bn(gain)+' XP','ভুল: '+bn(L.miss)+'টি','স্ট্রিক: '+bn(streak())+' দিন'],'হোমে ফিরে যাও',home);
+}
+home();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
